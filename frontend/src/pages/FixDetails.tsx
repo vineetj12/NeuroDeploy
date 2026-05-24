@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { getJobStatus, type JobProgress, type AIPatchReasoning } from '../api/client';
+import { API_BASE, getJobStatus, type JobProgress, type AIPatchReasoning } from '../api/client';
 import FixChat from '../components/FixChat';
 import './FixDetails.css';
 
@@ -164,7 +164,9 @@ const FixDetails: React.FC = () => {
     if (!jobId) return;
 
     const token = localStorage.getItem("neurodeploy_token");
-    const es = new EventSource(`/api/vercel/jobs/${jobId}/stream?token=${token}`);
+    const query = token ? `?token=${encodeURIComponent(token)}` : "";
+    const streamUrl = `${API_BASE}/vercel/jobs/${jobId}/stream${query}`;
+    const es = new EventSource(streamUrl);
     
     es.onmessage = (e) => {
       try {

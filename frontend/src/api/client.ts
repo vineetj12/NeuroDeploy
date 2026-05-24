@@ -1,6 +1,7 @@
 // API Client — all requests use JWT token from localStorage
 
-const BASE = (import.meta.env.VITE_API_BASE as string) || '/api';
+export const API_BASE = (import.meta.env.VITE_API_BASE as string) || '/api';
+const BASE = API_BASE;
 
 function getToken(): string | null {
   return localStorage.getItem('neurodeploy_token');
