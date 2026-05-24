@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "tsx src/index.ts",
+    "start:dummy": "tsx src/dummy.ts",
     "dev": "tsx watch src/index.ts",
     "dev:worker": "tsx watch src/worker/index.ts",
     "worker": "tsx src/worker/index.ts",
