@@ -266,14 +266,25 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
           aiReasoning: finalReasoning,
         });
 
-        await publishLog(jobId, `🧪 Attempt ${attempt}: validating repository with build commands...`);
-        const validation = await validateWithBuildPlan({
-          repoDir,
-          project,
-          repoSnapshot,
-          runtime,
-        });
-        await publishLog(jobId, `🧪 Attempt ${attempt}: build validation ${validation.ok ? "PASSED ✅" : "FAILED ❌"}`);
+        const skipBuildValidation = process.env.SKIP_BUILD_VALIDATION === "true";
+        let validation = {
+          ok: true,
+          skipped: true,
+          details: "Build validation skipped via SKIP_BUILD_VALIDATION=true.",
+        };
+
+        if (!skipBuildValidation) {
+          await publishLog(jobId, `🧪 Attempt ${attempt}: validating repository with build commands...`);
+          validation = await validateWithBuildPlan({
+            repoDir,
+            project,
+            repoSnapshot,
+            runtime,
+          });
+          await publishLog(jobId, `🧪 Attempt ${attempt}: build validation ${validation.ok ? "PASSED ✅" : "FAILED ❌"}`);
+        } else {
+          await publishLog(jobId, `🧪 Attempt ${attempt}: build validation SKIPPED ⚠️`);
+        }
         repoLock?.assertActive();
 
         if (validation.ok) {
