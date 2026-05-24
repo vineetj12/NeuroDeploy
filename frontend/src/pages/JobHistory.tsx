@@ -82,7 +82,7 @@ export default function JobHistory() {
     loadCompare();
   }, [compareJobs]);
 
-  const selectedCount = compareJobs ? 2 : 0;
+  const jobs = data?.jobs ?? [];
 
   const patches = useMemo(() => {
     if (!jobDetail?.patchJson || !Array.isArray(jobDetail.patchJson)) return [];
@@ -130,12 +130,12 @@ export default function JobHistory() {
       <div className="job-history-grid">
         <Card className="job-list-card">
           {loading && <div className="job-list-empty">Loading jobs...</div>}
-          {!loading && data?.jobs?.length === 0 && (
+          {!loading && jobs.length === 0 && (
             <div className="job-list-empty">No fix jobs found yet.</div>
           )}
-          {!loading && data?.jobs?.length > 0 && (
+          {!loading && jobs.length > 0 && (
             <div className="job-list">
-              {data.jobs.map((job) => {
+              {jobs.map((job) => {
                 const dotColor = STATUS_COLORS[job.status] || "#6b7280";
                 const isActive = selectedJob === job.id;
                 return (
