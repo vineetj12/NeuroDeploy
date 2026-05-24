@@ -67,12 +67,14 @@ export const AddUserCredential = async (userId: string, modelId: string, apiKey:
     if (!userId || !modelId || !apiKey) {
         throw new Error("Missing required fields");
     }
-    return await prisma.userModelKey.create({
-        data: {
+    return await prisma.userModelKey.upsert({
+        where: { userId_modelId: { userId, modelId } },
+        create: {
             userId,
             modelId,
             apiKey: encryptSecret(apiKey),
         },
+        update: { apiKey: encryptSecret(apiKey) },
     });
 }
 
