@@ -1,5 +1,5 @@
 import express from 'express';
-import { port } from './envdata/data.js';
+import { FRONTEND_ORIGIN, port } from './envdata/data.js';
 import {vercelRouter} from './router/vercel.js';
 import {userRouter} from './router/user.js';
 import {analyticsRouter} from './router/analytics.js';
@@ -12,6 +12,33 @@ import { verifyGitHubSignature, verifyVercelSignature } from './lib/webhookAuth.
 import { GITHUB_WEBHOOK_SECRET, VERCEL_WEBHOOK_SECRET } from './envdata/data.js';
 import { getWebhookSecrets } from './services/credential.service.js';
 const app = express();
+
+const allowedOrigins = new Set(
+  FRONTEND_ORIGIN
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0)
+);
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin as string | undefined;
+  if (allowedOrigins.size === 0) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  } else if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+
+  next();
+});
 
 // Global request logger
 app.use((req, res, next) => {
