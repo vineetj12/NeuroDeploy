@@ -238,6 +238,18 @@ export async function validateWithBuildPlan(input: {
   runtime?: WorkerRuntimeCredentials;
 }): Promise<BuildValidationResult> {
   const plan = await resolveBuildPlan(input);
+  console.log(
+    `[buildValidation] repo=${input.repoDir} language=${plan.language} install=${plan.installCommands.length} build=${plan.buildCommands.length} test=${plan.testCommands.length}`
+  );
+  if (plan.installCommands.length > 0) {
+    console.log(`[buildValidation] install commands: ${plan.installCommands.join(" | ")}`);
+  }
+  if (plan.buildCommands.length > 0) {
+    console.log(`[buildValidation] build commands: ${plan.buildCommands.join(" | ")}`);
+  }
+  if (plan.testCommands.length > 0) {
+    console.log(`[buildValidation] test commands: ${plan.testCommands.join(" | ")}`);
+  }
 
   if (
     plan.installCommands.length === 0 &&
