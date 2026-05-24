@@ -17,6 +17,7 @@ import {
 import { buildRepositorySnapshot, applyGeminiChanges } from "./lib/repo.ts";
 import { validateWithBuildPlan } from "./lib/buildValidation.ts";
 import { askSelectedModelForFix } from "./lib/ai.ts";
+import type { BuildValidationResult } from "./lib/types.ts";
 import { createFixJob, updateFixJobStatus, completeFixJob } from "../services/fixJob.service.ts";
 import { classifyError } from "../services/errorClassifier.ts";
 import { DistributedRepoLock, LockConflictError } from "./distributedLock.ts";
@@ -267,7 +268,7 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
         });
 
         const skipBuildValidation = process.env.SKIP_BUILD_VALIDATION === "true";
-        let validation = {
+        let validation: BuildValidationResult = {
           ok: true,
           skipped: true,
           details: "Build validation skipped via SKIP_BUILD_VALIDATION=true.",
@@ -307,6 +308,8 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
               const owner = project.link?.org;
               const repo = project.link?.repo;
               if (owner && repo) {
+                const prSummary = aiFix.summary ?? aiFix.overallSummary ?? "Automated fix applied.";
+
                 prUrl = await createPullRequest({
                   owner,
                   repo,
@@ -315,11 +318,8 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
                   githubToken: runtime.githubToken,
                   title: commitMessage,
                   body: [
-                    `Automated fix for deployment ${latestDeploymentId ?? "unknown"}.`,
-                    "",
-                    `**Deployment error:**\n\`\`\`\n${deploymentError ?? "<none>"}\n\`\`\``,
-                    "",
-                    `**Validation:** ${validation.details}`,
+                    "Summary:",
+                    prSummary,
                   ].join("\n"),
                 });
                 await publishLog(jobId, prUrl ? `🎉 PR created: ${prUrl}` : "⚠️ PR creation returned no URL");
