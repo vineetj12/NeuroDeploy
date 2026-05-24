@@ -141,8 +141,10 @@ export const CreateAIModel = async (
     name: string,
     provider: "GEMINI" | "ANTHROPIC" | "OPENAI" | "DEEPSEEK" | "OTHER"
 ) => {
-    return await prisma.aIModel.create({
-        data: { name, provider },
+    return await prisma.aIModel.upsert({
+        where: { name },
+        create: { name, provider },
+        update: { provider },
     });
 };
 
