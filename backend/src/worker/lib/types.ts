@@ -28,6 +28,21 @@ export type GeminiFixResponse = {
   estimatedRiskLevel?: 'LOW' | 'MEDIUM' | 'HIGH';
 };
 
+export type BuildPlan = {
+  language: "node" | "java-maven" | "java-gradle" | "python" | "go" | "unknown";
+  installCommands: string[];
+  buildCommands: string[];
+  testCommands: string[];
+  notes?: string[];
+};
+
+export type BuildValidationResult = {
+  ok: boolean;
+  skipped?: boolean;
+  details: string;
+  plan?: BuildPlan;
+};
+
 export type DockerValidationResult = {
   ok: boolean;
   skipped?: boolean;

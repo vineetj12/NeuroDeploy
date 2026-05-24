@@ -19,6 +19,7 @@
     "@prisma/client": "^7.7.0",
     "@anthropic-ai/sdk": "^0.56.0",
     "@types/axios": "^0.9.36",
+    "bcrypt": "^5.1.1",
     "@types/express": "^5.0.6",
     "axios": "^1.15.0",
     "bullmq": "^5.58.2",
@@ -35,6 +36,7 @@
   },
   "devDependencies": {
     "@types/dockerode": "^4.0.1",
+    "@types/bcrypt": "^5.0.2",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/tar-fs": "^2.0.4",
     "tsx": "^4.21.0"

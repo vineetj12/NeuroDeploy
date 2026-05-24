@@ -45,6 +45,23 @@
   color: var(--text-secondary);
 }
 
+.webhook-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.webhook-url {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: var(--font-code);
+}
+
 .mt-4 {
   margin-top: 16px;
 }

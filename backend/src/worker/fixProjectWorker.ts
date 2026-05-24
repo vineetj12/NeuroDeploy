@@ -15,7 +15,7 @@ import {
   checkoutBranch,
 } from "./lib/git.ts";
 import { buildRepositorySnapshot, applyGeminiChanges } from "./lib/repo.ts";
-import { validateWithDocker } from "./lib/docker.ts";
+import { validateWithBuildPlan } from "./lib/buildValidation.ts";
 import { askSelectedModelForFix } from "./lib/ai.ts";
 import { createFixJob, updateFixJobStatus, completeFixJob } from "../services/fixJob.service.ts";
 import { classifyError } from "../services/errorClassifier.ts";
@@ -259,16 +259,21 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
           logs: [
             `[NeuroDeploy] Attempt ${attempt}: AI fix applied to ${changedCount} file(s).`,
             aiFix.summary ? `Summary: ${aiFix.summary}` : "",
-            "[NeuroDeploy] Running Docker build to validate the fix...",
+            "[NeuroDeploy] Running build validation (no Docker)...",
           ].filter(Boolean),
           diff: lastDiff,
           prUrl: null,
           aiReasoning: finalReasoning,
         });
 
-        await publishLog(jobId, `🐳 Attempt ${attempt}: validating repository with Docker...`);
-        const validation = await validateWithDocker(repoDir, project);
-        await publishLog(jobId, `🐳 Attempt ${attempt}: docker validation ${validation.ok ? "PASSED ✅" : "FAILED ❌"}`);
+        await publishLog(jobId, `🧪 Attempt ${attempt}: validating repository with build commands...`);
+        const validation = await validateWithBuildPlan({
+          repoDir,
+          project,
+          repoSnapshot,
+          runtime,
+        });
+        await publishLog(jobId, `🧪 Attempt ${attempt}: build validation ${validation.ok ? "PASSED ✅" : "FAILED ❌"}`);
         repoLock?.assertActive();
 
         if (validation.ok) {
@@ -281,32 +286,60 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
 
           await publishLog(jobId, "🚀 Validation passed. Pushing changes...");
           repoLock?.assertActive();
-          const pushed = await pushIfChanged(repoDir, featureBranch, commitMessage);
 
           let prUrl: string | null = null;
-          if (pushed) {
-            const owner = project.link?.org;
-            const repo = project.link?.repo;
-            if (owner && repo) {
-              prUrl = await createPullRequest({
-                owner,
-                repo,
-                baseBranch: branch,
-                headBranch: featureBranch,
-                githubToken: runtime.githubToken,
-                title: commitMessage,
-                body: [
-                  `Automated fix for deployment ${latestDeploymentId ?? "unknown"}.`,
-                  "",
-                  `**Deployment error:**\n\`\`\`\n${deploymentError ?? "<none>"}\n\`\`\``,
-                  "",
-                  `**Validation:** ${validation.details}`,
-                ].join("\n"),
-              });
-              await publishLog(jobId, prUrl ? `🎉 PR created: ${prUrl}` : "⚠️ PR creation returned no URL");
-            } else {
-              await publishLog(jobId, "⚠️ Skipped PR: missing repo owner/name metadata.", "warn");
+          let pushed = false;
+          try {
+            pushed = await pushIfChanged(repoDir, featureBranch, commitMessage);
+
+            if (pushed) {
+              const owner = project.link?.org;
+              const repo = project.link?.repo;
+              if (owner && repo) {
+                prUrl = await createPullRequest({
+                  owner,
+                  repo,
+                  baseBranch: branch,
+                  headBranch: featureBranch,
+                  githubToken: runtime.githubToken,
+                  title: commitMessage,
+                  body: [
+                    `Automated fix for deployment ${latestDeploymentId ?? "unknown"}.`,
+                    "",
+                    `**Deployment error:**\n\`\`\`\n${deploymentError ?? "<none>"}\n\`\`\``,
+                    "",
+                    `**Validation:** ${validation.details}`,
+                  ].join("\n"),
+                });
+                await publishLog(jobId, prUrl ? `🎉 PR created: ${prUrl}` : "⚠️ PR creation returned no URL");
+              } else {
+                await publishLog(jobId, "⚠️ Skipped PR: missing repo owner/name metadata.", "warn");
+              }
             }
+          } catch (error: any) {
+            const message = error?.message ?? "Failed to push changes or create PR";
+            await publishLog(jobId, `❌ Push/PR failed: ${message}`, "error");
+            await job.updateProgress({
+              step: "failed",
+              logs: [
+                "[NeuroDeploy] Validation passed, but push/PR failed.",
+                message,
+                "Check your GitHub token permissions or update credentials.",
+              ],
+              diff: lastDiff,
+              prUrl: null,
+              aiReasoning: finalReasoning,
+            });
+
+            if (dbFixJobId) {
+              await completeFixJob(dbFixJobId, {
+                status: "FAILED",
+                durationMs: Date.now() - startTime,
+              });
+            }
+
+            await job.discard();
+            throw error;
           }
 
           if (dbFixJobId) {
@@ -326,7 +359,7 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
           await job.updateProgress({
             step: "pr_created",
             logs: [
-              `[NeuroDeploy] Docker validation PASSED on attempt ${attempt}.`,
+              `[NeuroDeploy] Build validation PASSED on attempt ${attempt}.`,
               pushed ? `[NeuroDeploy] Code pushed to branch: ${featureBranch}` : "[NeuroDeploy] No git changes to push.",
               prUrl ? `[NeuroDeploy] Pull Request created: ${prUrl}` : "[NeuroDeploy] PR not created (missing repo metadata).",
             ],
@@ -338,7 +371,7 @@ async function publishLog(jobId: string, message: string, level = "info"): Promi
           break;
         }
 
-        deploymentError = `Docker validation failed after AI fix. Details:\n${validation.details}`;
+        deploymentError = `Build validation failed after AI fix. Details:\n${validation.details}`;
         await publishLog(jobId, `❌ Attempt ${attempt}: validation failed; retrying...`, "warn");
       }
 

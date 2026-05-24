@@ -6,3 +6,5 @@ export const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 export const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || "";
 export const FIX_CHAT_MODEL = process.env.FIX_CHAT_MODEL || "claude-sonnet-4-20250514";
+export const VERCEL_WEBHOOK_SECRET = process.env.VERCEL_WEBHOOK_SECRET || "";
+export const GITHUB_WEBHOOK_SECRET = process.env.GITHUB_WEBHOOK_SECRET || "";

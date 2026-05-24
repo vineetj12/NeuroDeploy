@@ -8,6 +8,8 @@ const SettingsPage: React.FC = () => {
   const [vercelToken, setVercelToken] = useState('');
   const [githubToken, setGithubToken] = useState('');
   const [customWebhook, setCustomWebhook] = useState('');
+  const [githubWebhookSecret, setGithubWebhookSecret] = useState('');
+  const [vercelWebhookSecret, setVercelWebhookSecret] = useState('');
 
   const [activeProvider, setActiveProvider] = useState<'GEMINI' | 'OPENAI' | 'ANTHROPIC'>('GEMINI');
 
@@ -28,8 +30,11 @@ const SettingsPage: React.FC = () => {
       if (vercelToken) await saveCredential('VERCEL', 'vercel-token', vercelToken);
       if (githubToken) await saveCredential('GITHUB', 'github-token', githubToken);
       if (customWebhook) await saveCredential('CUSTOM', 'custom-webhook', customWebhook);
+      if (githubWebhookSecret) await saveCredential('GITHUB', 'webhook_secret', githubWebhookSecret);
+      if (vercelWebhookSecret) await saveCredential('VERCEL', 'webhook_secret', vercelWebhookSecret);
       
       let selectedModelIdToSave = '';
+      const hasAiInput = Boolean(geminiKey || openaiKey || anthropicKey);
 
       if (geminiKey) {
         const model = await saveAIModel(geminiModel, 'GEMINI');
@@ -49,11 +54,7 @@ const SettingsPage: React.FC = () => {
       
       if (selectedModelIdToSave) {
         await updateUser({ selectedModelId: selectedModelIdToSave });
-      } else if (
-        (activeProvider === 'GEMINI' && !geminiKey) ||
-        (activeProvider === 'OPENAI' && !openaiKey) ||
-        (activeProvider === 'ANTHROPIC' && !anthropicKey)
-      ) {
+      } else if (hasAiInput) {
         alert('Warning: You selected ' + activeProvider + ' as active, but did not provide an API key for it. Active model was not changed.');
       }
       
@@ -110,6 +111,44 @@ const SettingsPage: React.FC = () => {
               onChange={(e) => setCustomWebhook(e.target.value)}
             />
             <span className="help-text">Optional hook triggered on auto-fix completion.</span>
+          </div>
+
+          <div className="form-group mt-4">
+            <label>Webhook Endpoint</label>
+            <div className="webhook-row">
+              <code className="webhook-url">{window.location.origin}/api/vercel/webhook</code>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => navigator.clipboard.writeText(`${window.location.origin}/api/vercel/webhook`)}
+              >
+                Copy
+              </Button>
+            </div>
+            <span className="help-text">Use this URL in your GitHub or Vercel webhook settings.</span>
+          </div>
+
+          <div className="form-group mt-4">
+            <label>GitHub Webhook Secret</label>
+            <input
+              type="password"
+              placeholder="whsec_..."
+              className="input-field"
+              value={githubWebhookSecret}
+              onChange={(e) => setGithubWebhookSecret(e.target.value)}
+            />
+            <span className="help-text">Generate a random secret in GitHub webhook settings.</span>
+          </div>
+
+          <div className="form-group mt-4">
+            <label>Vercel Webhook Secret</label>
+            <input
+              type="password"
+              placeholder="whsec_..."
+              className="input-field"
+              value={vercelWebhookSecret}
+              onChange={(e) => setVercelWebhookSecret(e.target.value)}
+            />
           </div>
         </Card>
 

@@ -1,11 +1,13 @@
 import { prisma } from "../../PrismaClientManager/index.ts";
+import { decryptSecretSafe, encryptSecret, hashPassword, verifyPassword } from "../../lib/security.ts";
 
 export const CreateUser = async (email: string, password: string) => {
     try {
+        const passwordHash = await hashPassword(password);
         return await prisma.user.create({
             data: {
                 email,
-                password,
+                passwordHash,
             },
         });
     } catch (error) {
@@ -23,15 +25,43 @@ export const UpdateUser = async (
         selectedModelId?: string | null;
     }
 ) => {
+    const updateData: { email?: string; passwordHash?: string; selectedModelId?: string | null } = {
+        ...(data.email ? { email: data.email } : {}),
+        ...(data.selectedModelId !== undefined ? { selectedModelId: data.selectedModelId } : {}),
+    };
+
+    if (data.password) {
+        updateData.passwordHash = await hashPassword(data.password);
+    }
+
     return prisma.user.update({
         where: { id },
-        data,
+        data: updateData,
     });
 };
 export const CheckUserAndPassword = async (email: string, password: string) => {
-    return await prisma.user.findUnique({
-        where: { email, password },
+    const user = await prisma.user.findUnique({
+        where: { email },
     });
+    if (!user) return null;
+    const stored = user.passwordHash;
+    if (!stored) return null;
+    if (stored.startsWith("$2")) {
+        const valid = await verifyPassword(password, stored);
+        return valid ? user : null;
+    }
+
+    if (password !== stored) return null;
+    const passwordHash = await hashPassword(password);
+    await prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash },
+    });
+    return user;
+}
+
+export const FindUserByEmail = async (email: string) => {
+    return prisma.user.findUnique({ where: { email } });
 }
 export const AddUserCredential = async (userId: string, modelId: string, apiKey: string) => {
     if (!userId || !modelId || !apiKey) {
@@ -41,7 +71,7 @@ export const AddUserCredential = async (userId: string, modelId: string, apiKey:
         data: {
             userId,
             modelId,
-            apiKey,
+            apiKey: encryptSecret(apiKey),
         },
     });
 }
@@ -53,7 +83,7 @@ export const UpdateUserModelKey = async (
 ) => {
     return await prisma.userModelKey.update({
         where: { userId_modelId: { userId, modelId } },
-        data: { apiKey },
+        data: { apiKey: encryptSecret(apiKey) },
     });
 };
 
@@ -74,8 +104,10 @@ export const CreateUserCredential = async (
     if (!userId || !provider || !name || !secret) {
         throw new Error("Missing required fields");
     }
-    return await prisma.userCredential.create({
-        data: { userId, provider, name, secret },
+    return await prisma.userCredential.upsert({
+        where: { userId_provider_name: { userId, provider, name } },
+        create: { userId, provider, name, secret: encryptSecret(secret) },
+        update: { secret: encryptSecret(secret) },
     });
 };
 
@@ -87,7 +119,7 @@ export const UpdateUserCredential = async (
 ) => {
     return await prisma.userCredential.update({
         where: { userId_provider_name: { userId, provider, name } },
-        data: { secret },
+        data: { secret: encryptSecret(secret) },
     });
 };
 

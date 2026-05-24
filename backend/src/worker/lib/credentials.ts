@@ -2,14 +2,19 @@ import { prisma } from "../../PrismaClientManager/index.ts";
 import { GEMINI_API_KEY, GEMINI_MODEL } from "../../envdata/data.ts";
 import { asSupportedProvider } from "./ai.ts";
 import type { SelectedModelRuntime, WorkerRuntimeCredentials } from "./types.ts";
+import { decryptSecretSafe } from "../../lib/security.ts";
 
-async function getLatestCredentialSecret(userId: string, provider: "GITHUB" | "VERCEL"): Promise<string | null> {
+async function getLatestCredentialSecret(
+  userId: string,
+  provider: "GITHUB" | "VERCEL",
+  name: string
+): Promise<string | null> {
   const credential = await prisma.userCredential.findFirst({
-    where: { userId, provider },
+    where: { userId, provider, name },
     orderBy: { updatedAt: "desc" },
   });
 
-  return credential?.secret?.trim() || null;
+  return decryptSecretSafe(credential?.secret?.trim() || null);
 }
 
 async function resolveModelRuntime(userId: string): Promise<SelectedModelRuntime> {
@@ -61,17 +66,22 @@ async function resolveModelRuntime(userId: string): Promise<SelectedModelRuntime
     throw new Error(`API key missing for selected model ${user.selectedModel.name}.`);
   }
 
+  const decryptedModelKey = decryptSecretSafe(modelKey.apiKey);
+  if (!decryptedModelKey || decryptedModelKey.trim() === "") {
+    throw new Error(`API key missing for selected model ${user.selectedModel.name}.`);
+  }
+
   return {
     provider,
     modelName: user.selectedModel.name,
-    apiKey: modelKey.apiKey,
+    apiKey: decryptedModelKey,
   };
 }
 
 export async function loadWorkerRuntimeCredentials(userId: string): Promise<WorkerRuntimeCredentials> {
   const [githubToken, vercelToken, model] = await Promise.all([
-    getLatestCredentialSecret(userId, "GITHUB"),
-    getLatestCredentialSecret(userId, "VERCEL"),
+    getLatestCredentialSecret(userId, "GITHUB", "github-token"),
+    getLatestCredentialSecret(userId, "VERCEL", "vercel-token"),
     resolveModelRuntime(userId),
   ]);
 

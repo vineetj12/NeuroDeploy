@@ -47,3 +47,8 @@ export type FixJob = Prisma.FixJobModel
  * 
  */
 export type DeadLetterJob = Prisma.DeadLetterJobModel
+/**
+ * Model BenchmarkRun
+ * 
+ */
+export type BenchmarkRun = Prisma.BenchmarkRunModel

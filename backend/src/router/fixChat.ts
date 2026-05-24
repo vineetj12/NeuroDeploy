@@ -61,6 +61,10 @@ class FixChatSessionStore {
     }
   }
 
+  async clear(key: string): Promise<void> {
+    await this.evict(key);
+  }
+
   private async evictIfNeeded(): Promise<void> {
     while (this.sessions.size > MAX_SESSIONS) {
       const oldestKey = this.sessions.keys().next().value as string | undefined;
@@ -73,6 +77,20 @@ class FixChatSessionStore {
 const store = new FixChatSessionStore();
 
 export const fixChatRouter = router.Router();
+
+fixChatRouter.delete("/jobs/:jobId/chat", authMiddleware, async (req: AuthenticatedRequest, res) => {
+  const userId = req.userId!;
+  const jobId = req.params.jobId as string;
+  const sessionKey = `${userId}:${jobId}`;
+
+  try {
+    await store.clear(sessionKey);
+    res.json({ ok: true, message: "Chat session cleared" });
+  } catch (error) {
+    console.error("[fixChat] Error clearing session:", error);
+    res.status(500).json({ error: "Failed to clear chat session" });
+  }
+});
 
 fixChatRouter.post("/jobs/:jobId/chat", authMiddleware, async (req: AuthenticatedRequest, res) => {
   const userId = req.userId!;

@@ -1,6 +1,12 @@
 import axios from "axios";
 import type { VercelProject } from "../../types.ts";
-import type { GeminiFixResponse, SelectedModelRuntime, SupportedModelProvider, WorkerRuntimeCredentials } from "./types.ts";
+import type {
+  BuildPlan,
+  GeminiFixResponse,
+  SelectedModelRuntime,
+  SupportedModelProvider,
+  WorkerRuntimeCredentials,
+} from "./types.ts";
 import { getSafeEnvSnapshot } from "./credentials.ts";
 
 export function asSupportedProvider(value: string): SupportedModelProvider | null {
@@ -71,6 +77,38 @@ export function buildFixPrompt(input: {
     "",
     "Environment snapshot (secrets are redacted):",
     getSafeEnvSnapshot(input.runtime),
+    "",
+    "Repository snapshot:",
+    input.repoSnapshot,
+  ].join("\n");
+}
+
+export function buildValidationPrompt(input: {
+  repoSnapshot: string;
+  project?: VercelProject;
+  runtime: WorkerRuntimeCredentials;
+}): string {
+  return [
+    "You are a build validation assistant.",
+    "Return ONLY valid JSON. No markdown fences, no commentary outside the JSON.",
+    "",
+    "Required JSON schema:",
+    "{",
+    '  "language": "node | java-maven | java-gradle | python | go | unknown",',
+    '  "installCommands": ["command1", "command2"],',
+    '  "buildCommands": ["command1", "command2"],',
+    '  "testCommands": ["command1", "command2"],',
+    '  "notes": ["short note"]',
+    "}",
+    "",
+    "Rules:",
+    "- Do NOT use Docker or container runtimes.",
+    "- Use safe, single commands only (no '&&', ';', pipes, redirects).",
+    "- Prefer build/compile commands. Tests are optional; if not configured, return an empty testCommands array.",
+    "- If a package manager is detected, use its build/test scripts if they exist.",
+    "- If no build scripts exist, choose a minimal compile check (e.g., 'npx tsc --noEmit' for TS).",
+    "",
+    `Project metadata: buildCommand=${input.project?.buildCommand ?? "<none>"}, installCommand=${input.project?.installCommand ?? "<none>"}, framework=${input.project?.framework ?? "<none>"}`,
     "",
     "Repository snapshot:",
     input.repoSnapshot,
@@ -192,6 +230,30 @@ async function askAnthropicForFix(prompt: string, model: SelectedModelRuntime): 
   return textPart?.text ?? "";
 }
 
+async function askModelForText(prompt: string, model: SelectedModelRuntime): Promise<string> {
+  if (model.provider === "GEMINI") {
+    return askGeminiForFix(prompt, model);
+  }
+  if (model.provider === "OPENAI") {
+    return askOpenAICompatibleForFix({
+      prompt,
+      model,
+      baseUrl: "https://api.openai.com/v1",
+    });
+  }
+  if (model.provider === "DEEPSEEK") {
+    return askOpenAICompatibleForFix({
+      prompt,
+      model,
+      baseUrl: "https://api.deepseek.com",
+    });
+  }
+  if (model.provider === "ANTHROPIC") {
+    return askAnthropicForFix(prompt, model);
+  }
+  return "";
+}
+
 export async function askSelectedModelForFix(input: {
   repoSnapshot: string;
   deploymenterrro: string;
@@ -200,24 +262,7 @@ export async function askSelectedModelForFix(input: {
 }): Promise<GeminiFixResponse> {
   const prompt = buildFixPrompt(input);
 
-  let text = "";
-  if (input.runtime.model.provider === "GEMINI") {
-    text = await askGeminiForFix(prompt, input.runtime.model);
-  } else if (input.runtime.model.provider === "OPENAI") {
-    text = await askOpenAICompatibleForFix({
-      prompt,
-      model: input.runtime.model,
-      baseUrl: "https://api.openai.com/v1",
-    });
-  } else if (input.runtime.model.provider === "DEEPSEEK") {
-    text = await askOpenAICompatibleForFix({
-      prompt,
-      model: input.runtime.model,
-      baseUrl: "https://api.deepseek.com",
-    });
-  } else if (input.runtime.model.provider === "ANTHROPIC") {
-    text = await askAnthropicForFix(prompt, input.runtime.model);
-  }
+  const text = await askModelForText(prompt, input.runtime.model);
 
   if (typeof text !== "string" || text.trim() === "") {
     throw new Error("Model returned an empty response.");
@@ -232,5 +277,29 @@ export async function askSelectedModelForFix(input: {
   if (!Array.isArray(parsed.files)) {
     parsed.files = [];
   }
+  return parsed;
+}
+
+export async function askSelectedModelForBuildPlan(input: {
+  repoSnapshot: string;
+  project?: VercelProject;
+  runtime: WorkerRuntimeCredentials;
+}): Promise<BuildPlan> {
+  const prompt = buildValidationPrompt(input);
+  const text = await askModelForText(prompt, input.runtime.model);
+
+  if (typeof text !== "string" || text.trim() === "") {
+    throw new Error("Model returned an empty response for build plan.");
+  }
+
+  const jsonBody = extractJsonObject(text);
+  if (!jsonBody) {
+    throw new Error("Build plan response did not contain a JSON object.");
+  }
+
+  const parsed = JSON.parse(jsonBody) as BuildPlan;
+  if (!Array.isArray(parsed.installCommands)) parsed.installCommands = [];
+  if (!Array.isArray(parsed.buildCommands)) parsed.buildCommands = [];
+  if (!Array.isArray(parsed.testCommands)) parsed.testCommands = [];
   return parsed;
 }

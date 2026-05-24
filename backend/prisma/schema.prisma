@@ -15,7 +15,7 @@ datasource db {
 model User {
   id              String   @id @default(uuid())
   email           String   @unique
-  password        String
+  passwordHash    String   @map("password")
   selectedModelId String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -25,6 +25,7 @@ model User {
   credentials   UserCredential[]
   fixJobs       FixJob[]
   deadLetterJobs DeadLetterJob[]
+  benchmarkRuns BenchmarkRun[]
 }
 
 model AIModel {
@@ -121,6 +122,23 @@ model DeadLetterJob {
   @@index([userId])
   @@index([userId, dismissedAt])
   @@index([originalJobId])
+}
+
+model BenchmarkRun {
+  id          String   @id @default(uuid())
+  userId      String
+  jobId       String
+  modelIds    String[]
+  status      String
+  resultsJson Json?
+  winnerModel String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([jobId])
 }
 
 enum FixJobStatus {

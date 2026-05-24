@@ -141,13 +141,4 @@ vercelRouter.get("/jobs/:jobId/stream", authMiddleware, async (req: Authenticate
   });
 });
 
-// ── POST /api/vercel/webhook ─────────────────────────────────────────────────
-
-vercelRouter.post("/webhook", async (req, res) => {
-  try {
-    await handleVercelWebhook(req, res);
-  } catch (error) {
-    console.error("[vercel] Error handling webhook:", error);
-    res.status(500).json({ error: "Failed to handle webhook" });
-  }
-});
+// Webhook route handled in index.ts with raw body verification.

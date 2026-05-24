@@ -27,7 +27,7 @@ export type AggregateUser = {
 export type UserMinAggregateOutputType = {
   id: string | null
   email: string | null
-  password: string | null
+  passwordHash: string | null
   selectedModelId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -36,7 +36,7 @@ export type UserMinAggregateOutputType = {
 export type UserMaxAggregateOutputType = {
   id: string | null
   email: string | null
-  password: string | null
+  passwordHash: string | null
   selectedModelId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,7 +45,7 @@ export type UserMaxAggregateOutputType = {
 export type UserCountAggregateOutputType = {
   id: number
   email: number
-  password: number
+  passwordHash: number
   selectedModelId: number
   createdAt: number
   updatedAt: number
@@ -56,7 +56,7 @@ export type UserCountAggregateOutputType = {
 export type UserMinAggregateInputType = {
   id?: true
   email?: true
-  password?: true
+  passwordHash?: true
   selectedModelId?: true
   createdAt?: true
   updatedAt?: true
@@ -65,7 +65,7 @@ export type UserMinAggregateInputType = {
 export type UserMaxAggregateInputType = {
   id?: true
   email?: true
-  password?: true
+  passwordHash?: true
   selectedModelId?: true
   createdAt?: true
   updatedAt?: true
@@ -74,7 +74,7 @@ export type UserMaxAggregateInputType = {
 export type UserCountAggregateInputType = {
   id?: true
   email?: true
-  password?: true
+  passwordHash?: true
   selectedModelId?: true
   createdAt?: true
   updatedAt?: true
@@ -156,7 +156,7 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type UserGroupByOutputType = {
   id: string
   email: string
-  password: string
+  passwordHash: string
   selectedModelId: string | null
   createdAt: Date
   updatedAt: Date
@@ -186,7 +186,7 @@ export type UserWhereInput = {
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   id?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  password?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringFilter<"User"> | string
   selectedModelId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -195,12 +195,13 @@ export type UserWhereInput = {
   credentials?: Prisma.UserCredentialListRelationFilter
   fixJobs?: Prisma.FixJobListRelationFilter
   deadLetterJobs?: Prisma.DeadLetterJobListRelationFilter
+  benchmarkRuns?: Prisma.BenchmarkRunListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   selectedModelId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -209,6 +210,7 @@ export type UserOrderByWithRelationInput = {
   credentials?: Prisma.UserCredentialOrderByRelationAggregateInput
   fixJobs?: Prisma.FixJobOrderByRelationAggregateInput
   deadLetterJobs?: Prisma.DeadLetterJobOrderByRelationAggregateInput
+  benchmarkRuns?: Prisma.BenchmarkRunOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -217,7 +219,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
-  password?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringFilter<"User"> | string
   selectedModelId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -226,12 +228,13 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   credentials?: Prisma.UserCredentialListRelationFilter
   fixJobs?: Prisma.FixJobListRelationFilter
   deadLetterJobs?: Prisma.DeadLetterJobListRelationFilter
+  benchmarkRuns?: Prisma.BenchmarkRunListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   selectedModelId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -246,7 +249,7 @@ export type UserScalarWhereWithAggregatesInput = {
   NOT?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
-  password?: Prisma.StringWithAggregatesFilter<"User"> | string
+  passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   selectedModelId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -255,7 +258,7 @@ export type UserScalarWhereWithAggregatesInput = {
 export type UserCreateInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
   selectedModel?: Prisma.AIModelCreateNestedOneWithoutUsersInput
@@ -263,12 +266,13 @@ export type UserCreateInput = {
   credentials?: Prisma.UserCredentialCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   selectedModelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -276,12 +280,13 @@ export type UserUncheckedCreateInput = {
   credentials?: Prisma.UserCredentialUncheckedCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobUncheckedCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   selectedModel?: Prisma.AIModelUpdateOneWithoutUsersNestedInput
@@ -289,12 +294,13 @@ export type UserUpdateInput = {
   credentials?: Prisma.UserCredentialUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   selectedModelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -302,12 +308,13 @@ export type UserUncheckedUpdateInput = {
   credentials?: Prisma.UserCredentialUncheckedUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUncheckedUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   selectedModelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -316,7 +323,7 @@ export type UserCreateManyInput = {
 export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -324,7 +331,7 @@ export type UserUpdateManyMutationInput = {
 export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   selectedModelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -333,7 +340,7 @@ export type UserUncheckedUpdateManyInput = {
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   selectedModelId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -342,7 +349,7 @@ export type UserCountOrderByAggregateInput = {
 export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   selectedModelId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -351,7 +358,7 @@ export type UserMaxOrderByAggregateInput = {
 export type UserMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  password?: Prisma.SortOrder
+  passwordHash?: Prisma.SortOrder
   selectedModelId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -489,28 +496,44 @@ export type UserUpdateOneWithoutDeadLetterJobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDeadLetterJobsInput, Prisma.UserUpdateWithoutDeadLetterJobsInput>, Prisma.UserUncheckedUpdateWithoutDeadLetterJobsInput>
 }
 
+export type UserCreateNestedOneWithoutBenchmarkRunsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBenchmarkRunsInput, Prisma.UserUncheckedCreateWithoutBenchmarkRunsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBenchmarkRunsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBenchmarkRunsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBenchmarkRunsInput, Prisma.UserUncheckedCreateWithoutBenchmarkRunsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBenchmarkRunsInput
+  upsert?: Prisma.UserUpsertWithoutBenchmarkRunsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBenchmarkRunsInput, Prisma.UserUpdateWithoutBenchmarkRunsInput>, Prisma.UserUncheckedUpdateWithoutBenchmarkRunsInput>
+}
+
 export type UserCreateWithoutSelectedModelInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
   modelKeys?: Prisma.UserModelKeyCreateNestedManyWithoutUserInput
   credentials?: Prisma.UserCredentialCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSelectedModelInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.UserCredentialUncheckedCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobUncheckedCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSelectedModelInput = {
@@ -545,7 +568,7 @@ export type UserScalarWhereInput = {
   NOT?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
   id?: Prisma.StringFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
-  password?: Prisma.StringFilter<"User"> | string
+  passwordHash?: Prisma.StringFilter<"User"> | string
   selectedModelId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -554,25 +577,27 @@ export type UserScalarWhereInput = {
 export type UserCreateWithoutModelKeysInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
   selectedModel?: Prisma.AIModelCreateNestedOneWithoutUsersInput
   credentials?: Prisma.UserCredentialCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutModelKeysInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   selectedModelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   credentials?: Prisma.UserCredentialUncheckedCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobUncheckedCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutModelKeysInput = {
@@ -594,49 +619,53 @@ export type UserUpdateToOneWithWhereWithoutModelKeysInput = {
 export type UserUpdateWithoutModelKeysInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   selectedModel?: Prisma.AIModelUpdateOneWithoutUsersNestedInput
   credentials?: Prisma.UserCredentialUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutModelKeysInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   selectedModelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   credentials?: Prisma.UserCredentialUncheckedUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUncheckedUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCredentialsInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
   selectedModel?: Prisma.AIModelCreateNestedOneWithoutUsersInput
   modelKeys?: Prisma.UserModelKeyCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCredentialsInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   selectedModelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobUncheckedCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCredentialsInput = {
@@ -658,49 +687,53 @@ export type UserUpdateToOneWithWhereWithoutCredentialsInput = {
 export type UserUpdateWithoutCredentialsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   selectedModel?: Prisma.AIModelUpdateOneWithoutUsersNestedInput
   modelKeys?: Prisma.UserModelKeyUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCredentialsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   selectedModelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUncheckedUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFixJobsInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
   selectedModel?: Prisma.AIModelCreateNestedOneWithoutUsersInput
   modelKeys?: Prisma.UserModelKeyCreateNestedManyWithoutUserInput
   credentials?: Prisma.UserCredentialCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFixJobsInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   selectedModelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.UserCredentialUncheckedCreateNestedManyWithoutUserInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFixJobsInput = {
@@ -722,49 +755,53 @@ export type UserUpdateToOneWithWhereWithoutFixJobsInput = {
 export type UserUpdateWithoutFixJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   selectedModel?: Prisma.AIModelUpdateOneWithoutUsersNestedInput
   modelKeys?: Prisma.UserModelKeyUpdateManyWithoutUserNestedInput
   credentials?: Prisma.UserCredentialUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFixJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   selectedModelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.UserCredentialUncheckedUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDeadLetterJobsInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
   selectedModel?: Prisma.AIModelCreateNestedOneWithoutUsersInput
   modelKeys?: Prisma.UserModelKeyCreateNestedManyWithoutUserInput
   credentials?: Prisma.UserCredentialCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDeadLetterJobsInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   selectedModelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.UserCredentialUncheckedCreateNestedManyWithoutUserInput
   fixJobs?: Prisma.FixJobUncheckedCreateNestedManyWithoutUserInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDeadLetterJobsInput = {
@@ -786,51 +823,89 @@ export type UserUpdateToOneWithWhereWithoutDeadLetterJobsInput = {
 export type UserUpdateWithoutDeadLetterJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   selectedModel?: Prisma.AIModelUpdateOneWithoutUsersNestedInput
   modelKeys?: Prisma.UserModelKeyUpdateManyWithoutUserNestedInput
   credentials?: Prisma.UserCredentialUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDeadLetterJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   selectedModelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.UserCredentialUncheckedUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUncheckedUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
-export type UserCreateManySelectedModelInput = {
+export type UserCreateWithoutBenchmarkRunsInput = {
   id?: string
   email: string
-  password: string
+  passwordHash: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  selectedModel?: Prisma.AIModelCreateNestedOneWithoutUsersInput
+  modelKeys?: Prisma.UserModelKeyCreateNestedManyWithoutUserInput
+  credentials?: Prisma.UserCredentialCreateNestedManyWithoutUserInput
+  fixJobs?: Prisma.FixJobCreateNestedManyWithoutUserInput
+  deadLetterJobs?: Prisma.DeadLetterJobCreateNestedManyWithoutUserInput
 }
 
-export type UserUpdateWithoutSelectedModelInput = {
+export type UserUncheckedCreateWithoutBenchmarkRunsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  selectedModelId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  modelKeys?: Prisma.UserModelKeyUncheckedCreateNestedManyWithoutUserInput
+  credentials?: Prisma.UserCredentialUncheckedCreateNestedManyWithoutUserInput
+  fixJobs?: Prisma.FixJobUncheckedCreateNestedManyWithoutUserInput
+  deadLetterJobs?: Prisma.DeadLetterJobUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBenchmarkRunsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBenchmarkRunsInput, Prisma.UserUncheckedCreateWithoutBenchmarkRunsInput>
+}
+
+export type UserUpsertWithoutBenchmarkRunsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBenchmarkRunsInput, Prisma.UserUncheckedUpdateWithoutBenchmarkRunsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBenchmarkRunsInput, Prisma.UserUncheckedCreateWithoutBenchmarkRunsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBenchmarkRunsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBenchmarkRunsInput, Prisma.UserUncheckedUpdateWithoutBenchmarkRunsInput>
+}
+
+export type UserUpdateWithoutBenchmarkRunsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  selectedModel?: Prisma.AIModelUpdateOneWithoutUsersNestedInput
   modelKeys?: Prisma.UserModelKeyUpdateManyWithoutUserNestedInput
   credentials?: Prisma.UserCredentialUpdateManyWithoutUserNestedInput
   fixJobs?: Prisma.FixJobUpdateManyWithoutUserNestedInput
   deadLetterJobs?: Prisma.DeadLetterJobUpdateManyWithoutUserNestedInput
 }
 
-export type UserUncheckedUpdateWithoutSelectedModelInput = {
+export type UserUncheckedUpdateWithoutBenchmarkRunsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  selectedModelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   modelKeys?: Prisma.UserModelKeyUncheckedUpdateManyWithoutUserNestedInput
@@ -839,10 +914,44 @@ export type UserUncheckedUpdateWithoutSelectedModelInput = {
   deadLetterJobs?: Prisma.DeadLetterJobUncheckedUpdateManyWithoutUserNestedInput
 }
 
+export type UserCreateManySelectedModelInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutSelectedModelInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  modelKeys?: Prisma.UserModelKeyUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.UserCredentialUpdateManyWithoutUserNestedInput
+  fixJobs?: Prisma.FixJobUpdateManyWithoutUserNestedInput
+  deadLetterJobs?: Prisma.DeadLetterJobUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSelectedModelInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  modelKeys?: Prisma.UserModelKeyUncheckedUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.UserCredentialUncheckedUpdateManyWithoutUserNestedInput
+  fixJobs?: Prisma.FixJobUncheckedUpdateManyWithoutUserNestedInput
+  deadLetterJobs?: Prisma.DeadLetterJobUncheckedUpdateManyWithoutUserNestedInput
+  benchmarkRuns?: Prisma.BenchmarkRunUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserUncheckedUpdateManyWithoutSelectedModelInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
-  password?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -857,6 +966,7 @@ export type UserCountOutputType = {
   credentials: number
   fixJobs: number
   deadLetterJobs: number
+  benchmarkRuns: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -864,6 +974,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   credentials?: boolean | UserCountOutputTypeCountCredentialsArgs
   fixJobs?: boolean | UserCountOutputTypeCountFixJobsArgs
   deadLetterJobs?: boolean | UserCountOutputTypeCountDeadLetterJobsArgs
+  benchmarkRuns?: boolean | UserCountOutputTypeCountBenchmarkRunsArgs
 }
 
 /**
@@ -904,11 +1015,18 @@ export type UserCountOutputTypeCountDeadLetterJobsArgs<ExtArgs extends runtime.T
   where?: Prisma.DeadLetterJobWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBenchmarkRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BenchmarkRunWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
-  password?: boolean
+  passwordHash?: boolean
   selectedModelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -917,13 +1035,14 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   credentials?: boolean | Prisma.User$credentialsArgs<ExtArgs>
   fixJobs?: boolean | Prisma.User$fixJobsArgs<ExtArgs>
   deadLetterJobs?: boolean | Prisma.User$deadLetterJobsArgs<ExtArgs>
+  benchmarkRuns?: boolean | Prisma.User$benchmarkRunsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
-  password?: boolean
+  passwordHash?: boolean
   selectedModelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -933,7 +1052,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
-  password?: boolean
+  passwordHash?: boolean
   selectedModelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -943,19 +1062,20 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type UserSelectScalar = {
   id?: boolean
   email?: boolean
-  password?: boolean
+  passwordHash?: boolean
   selectedModelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "selectedModelId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "selectedModelId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   selectedModel?: boolean | Prisma.User$selectedModelArgs<ExtArgs>
   modelKeys?: boolean | Prisma.User$modelKeysArgs<ExtArgs>
   credentials?: boolean | Prisma.User$credentialsArgs<ExtArgs>
   fixJobs?: boolean | Prisma.User$fixJobsArgs<ExtArgs>
   deadLetterJobs?: boolean | Prisma.User$deadLetterJobsArgs<ExtArgs>
+  benchmarkRuns?: boolean | Prisma.User$benchmarkRunsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -973,11 +1093,12 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     credentials: Prisma.$UserCredentialPayload<ExtArgs>[]
     fixJobs: Prisma.$FixJobPayload<ExtArgs>[]
     deadLetterJobs: Prisma.$DeadLetterJobPayload<ExtArgs>[]
+    benchmarkRuns: Prisma.$BenchmarkRunPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     email: string
-    password: string
+    passwordHash: string
     selectedModelId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1380,6 +1501,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   credentials<T extends Prisma.User$credentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$credentialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fixJobs<T extends Prisma.User$fixJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$fixJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FixJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   deadLetterJobs<T extends Prisma.User$deadLetterJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$deadLetterJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeadLetterJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  benchmarkRuns<T extends Prisma.User$benchmarkRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$benchmarkRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BenchmarkRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1411,7 +1533,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface UserFieldRefs {
   readonly id: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
-  readonly password: Prisma.FieldRef<"User", 'String'>
+  readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly selectedModelId: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -1928,6 +2050,30 @@ export type User$deadLetterJobsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.DeadLetterJobScalarFieldEnum | Prisma.DeadLetterJobScalarFieldEnum[]
+}
+
+/**
+ * User.benchmarkRuns
+ */
+export type User$benchmarkRunsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BenchmarkRun
+   */
+  select?: Prisma.BenchmarkRunSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BenchmarkRun
+   */
+  omit?: Prisma.BenchmarkRunOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BenchmarkRunInclude<ExtArgs> | null
+  where?: Prisma.BenchmarkRunWhereInput
+  orderBy?: Prisma.BenchmarkRunOrderByWithRelationInput | Prisma.BenchmarkRunOrderByWithRelationInput[]
+  cursor?: Prisma.BenchmarkRunWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BenchmarkRunScalarFieldEnum | Prisma.BenchmarkRunScalarFieldEnum[]
 }
 
 /**

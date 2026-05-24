@@ -28,6 +28,42 @@ deadLetterRouter.get("/", authMiddleware, async (req: AuthenticatedRequest, res)
   }
 });
 
+// ── GET /api/dead-letter/dismissed ─────────────────────────────────────────
+
+deadLetterRouter.get("/dismissed", authMiddleware, async (req: AuthenticatedRequest, res) => {
+  const userId = req.userId!;
+  try {
+    const dismissed = await prisma.deadLetterJob.findMany({
+      where: { userId, dismissedAt: { not: null } },
+      orderBy: { dismissedAt: "desc" },
+      take: 50,
+    });
+    res.json(dismissed);
+  } catch (error) {
+    console.error("[dead-letter] Error fetching dismissed entries:", error);
+    res.status(500).json({ error: "Failed to fetch dismissed entries" });
+  }
+});
+
+// ── GET /api/dead-letter/:id ──────────────────────────────────────────────
+
+deadLetterRouter.get("/:id", authMiddleware, async (req: AuthenticatedRequest, res) => {
+  const userId = req.userId!;
+  const id = req.params.id as string;
+
+  try {
+    const entry = await prisma.deadLetterJob.findFirst({ where: { id, userId } });
+    if (!entry) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    res.json(entry);
+  } catch (error) {
+    console.error("[dead-letter] Error fetching entry:", error);
+    res.status(500).json({ error: "Failed to fetch entry" });
+  }
+});
+
 // ── POST /api/dead-letter/:id/replay ───────────────────────────────────────
 
 deadLetterRouter.post("/:id/replay", authMiddleware, async (req: AuthenticatedRequest, res) => {

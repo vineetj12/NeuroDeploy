@@ -179,6 +179,99 @@ export const getAnalyticsFiles = async (limit = 20) => {
   return res.json();
 };
 
+// ── Fix Job History ───────────────────────────────────────────────────────
+
+export interface FixJobListItem {
+  id: string;
+  status: string;
+  errorCategory?: string | null;
+  projectId: string;
+  deploymentId?: string | null;
+  bullmqJobId?: string | null;
+  prUrl?: string | null;
+  durationMs?: number | null;
+  confidenceScore?: number | null;
+  createdAt: string;
+  completedAt?: string | null;
+}
+
+export interface FixJobListResponse {
+  jobs: FixJobListItem[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export const getFixJobs = async (params: {
+  page?: number;
+  limit?: number;
+  status?: string;
+  projectId?: string;
+  from?: string;
+  to?: string;
+}): Promise<FixJobListResponse> => {
+  const search = new URLSearchParams();
+  if (params.page) search.set('page', String(params.page));
+  if (params.limit) search.set('limit', String(params.limit));
+  if (params.status) search.set('status', params.status);
+  if (params.projectId) search.set('projectId', params.projectId);
+  if (params.from) search.set('from', params.from);
+  if (params.to) search.set('to', params.to);
+
+  const res = await fetch(`${BASE}/jobs?${search.toString()}`, { headers: authHeaders() });
+  if (res.status === 401) throw new Error('UNAUTHORIZED');
+  if (!res.ok) throw new Error('Failed to fetch jobs');
+  return res.json();
+};
+
+export const getFixJobById = async (jobId: string): Promise<any> => {
+  const res = await fetch(`${BASE}/jobs/${jobId}`, { headers: authHeaders() });
+  if (res.status === 401) throw new Error('UNAUTHORIZED');
+  if (!res.ok) throw new Error('Failed to fetch job detail');
+  return res.json();
+};
+
+export const compareFixJobs = async (jobIdA: string, jobIdB: string): Promise<any> => {
+  const res = await fetch(`${BASE}/jobs/${jobIdA}/compare/${jobIdB}`, { headers: authHeaders() });
+  if (res.status === 401) throw new Error('UNAUTHORIZED');
+  if (!res.ok) throw new Error('Failed to compare jobs');
+  return res.json();
+};
+
+// ── Benchmarking ──────────────────────────────────────────────────────────
+
+export type BenchmarkResult = {
+  model: string;
+  provider: string;
+  patches: any[] | null;
+  dockerPassed: boolean | null;
+  syntaxValid: boolean;
+  tokensUsed: number;
+  latencyMs: number;
+  costUsd: number;
+  critiqueScore: number | null;
+  errorReason: string | null;
+};
+
+export const runBenchmark = async (jobId: string): Promise<{ benchmarkId: string; modelCount: number }> => {
+  const res = await fetch(`${BASE}/benchmark/run`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ jobId }),
+  });
+  if (res.status === 401) throw new Error('UNAUTHORIZED');
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'Failed to run benchmark');
+  }
+  return res.json();
+};
+
+export const getBenchmark = async (benchmarkId: string) => {
+  const res = await fetch(`${BASE}/benchmark/${benchmarkId}`, { headers: authHeaders() });
+  if (res.status === 401) throw new Error('UNAUTHORIZED');
+  if (!res.ok) throw new Error('Failed to fetch benchmark');
+  return res.json();
+};
+
 // ── Dead Letter Queue ─────────────────────────────────────────────────────
 
 export interface DeadLetterEntry {

@@ -13,7 +13,7 @@ const STEP_ORDER = ['error_detected', 'ai_analyzing', 'validating', 'pr_created'
 const TIMELINE_STEPS = [
   { key: 'error_detected', label: 'Error Detected', desc: 'Webhook received from Vercel' },
   { key: 'ai_analyzing', label: 'AI Analyzing', desc: 'Gemini is analyzing the codebase' },
-  { key: 'validating', label: 'Validating Fix', desc: 'Docker is running the patched build' },
+  { key: 'validating', label: 'Validating Fix', desc: 'Build validation is running' },
   { key: 'pr_created', label: 'PR Created', desc: 'Fix pushed & pull request opened on GitHub' },
 ];
 
@@ -208,7 +208,10 @@ const FixDetails: React.FC = () => {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [jobId]);
 
-  const currentStepIndex = progress ? getStepIndex(progress.step) : -1;
+  const displayStep = progress
+    ? (jobState === 'failed' && progress.step !== 'failed' ? 'failed' : progress.step)
+    : undefined;
+  const currentStepIndex = displayStep ? getStepIndex(displayStep) : -1;
   const reasoning = progress?.aiReasoning;
   const hasReasoning = reasoning && (reasoning.overallSummary || (reasoning.patches && reasoning.patches.length > 0));
 
@@ -347,9 +350,9 @@ const FixDetails: React.FC = () => {
       <Card title="Repair Timeline" className="timeline-card mt-4">
         <div className="timeline">
           {TIMELINE_STEPS.map((ts, idx) => {
-            const isCompleted = currentStepIndex > idx || (progress?.step === 'pr_created' && idx === 3);
-            const isActive = currentStepIndex === idx && !isTerminal(jobState, progress?.step);
-            const isFailed = progress?.step === 'failed' && currentStepIndex === idx;
+            const isCompleted = currentStepIndex > idx || (displayStep === 'pr_created' && idx === 3);
+            const isActive = currentStepIndex === idx && !isTerminal(jobState, displayStep);
+            const isFailed = displayStep === 'failed' && currentStepIndex === idx;
 
             return (
               <div

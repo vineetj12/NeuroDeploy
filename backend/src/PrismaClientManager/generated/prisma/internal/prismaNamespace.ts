@@ -389,7 +389,8 @@ export const ModelName = {
   UserModelKey: 'UserModelKey',
   UserCredential: 'UserCredential',
   FixJob: 'FixJob',
-  DeadLetterJob: 'DeadLetterJob'
+  DeadLetterJob: 'DeadLetterJob',
+  BenchmarkRun: 'BenchmarkRun'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -405,7 +406,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "aIModel" | "userModelKey" | "userCredential" | "fixJob" | "deadLetterJob"
+    modelProps: "user" | "aIModel" | "userModelKey" | "userCredential" | "fixJob" | "deadLetterJob" | "benchmarkRun"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -853,6 +854,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BenchmarkRun: {
+      payload: Prisma.$BenchmarkRunPayload<ExtArgs>
+      fields: Prisma.BenchmarkRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BenchmarkRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BenchmarkRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>
+        }
+        findFirst: {
+          args: Prisma.BenchmarkRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BenchmarkRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>
+        }
+        findMany: {
+          args: Prisma.BenchmarkRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>[]
+        }
+        create: {
+          args: Prisma.BenchmarkRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>
+        }
+        createMany: {
+          args: Prisma.BenchmarkRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BenchmarkRunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>[]
+        }
+        delete: {
+          args: Prisma.BenchmarkRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>
+        }
+        update: {
+          args: Prisma.BenchmarkRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.BenchmarkRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BenchmarkRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BenchmarkRunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>[]
+        }
+        upsert: {
+          args: Prisma.BenchmarkRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BenchmarkRunPayload>
+        }
+        aggregate: {
+          args: Prisma.BenchmarkRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBenchmarkRun>
+        }
+        groupBy: {
+          args: Prisma.BenchmarkRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BenchmarkRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BenchmarkRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BenchmarkRunCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -895,7 +970,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
-  password: 'password',
+  passwordHash: 'passwordHash',
   selectedModelId: 'selectedModelId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -989,6 +1064,21 @@ export const DeadLetterJobScalarFieldEnum = {
 } as const
 
 export type DeadLetterJobScalarFieldEnum = (typeof DeadLetterJobScalarFieldEnum)[keyof typeof DeadLetterJobScalarFieldEnum]
+
+
+export const BenchmarkRunScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  jobId: 'jobId',
+  modelIds: 'modelIds',
+  status: 'status',
+  resultsJson: 'resultsJson',
+  winnerModel: 'winnerModel',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type BenchmarkRunScalarFieldEnum = (typeof BenchmarkRunScalarFieldEnum)[keyof typeof BenchmarkRunScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1278,6 +1368,7 @@ export type GlobalOmitConfig = {
   userCredential?: Prisma.UserCredentialOmit
   fixJob?: Prisma.FixJobOmit
   deadLetterJob?: Prisma.DeadLetterJobOmit
+  benchmarkRun?: Prisma.BenchmarkRunOmit
 }
 
 /* Types for Logging */

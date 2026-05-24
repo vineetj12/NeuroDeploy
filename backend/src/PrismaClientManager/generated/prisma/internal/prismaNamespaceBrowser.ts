@@ -56,7 +56,8 @@ export const ModelName = {
   UserModelKey: 'UserModelKey',
   UserCredential: 'UserCredential',
   FixJob: 'FixJob',
-  DeadLetterJob: 'DeadLetterJob'
+  DeadLetterJob: 'DeadLetterJob',
+  BenchmarkRun: 'BenchmarkRun'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -78,7 +79,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
-  password: 'password',
+  passwordHash: 'passwordHash',
   selectedModelId: 'selectedModelId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -172,6 +173,21 @@ export const DeadLetterJobScalarFieldEnum = {
 } as const
 
 export type DeadLetterJobScalarFieldEnum = (typeof DeadLetterJobScalarFieldEnum)[keyof typeof DeadLetterJobScalarFieldEnum]
+
+
+export const BenchmarkRunScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  jobId: 'jobId',
+  modelIds: 'modelIds',
+  status: 'status',
+  resultsJson: 'resultsJson',
+  winnerModel: 'winnerModel',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type BenchmarkRunScalarFieldEnum = (typeof BenchmarkRunScalarFieldEnum)[keyof typeof BenchmarkRunScalarFieldEnum]
 
 
 export const SortOrder = {

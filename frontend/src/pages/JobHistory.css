@@ -1,0 +1,193 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+.job-history {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.job-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.job-history-header h1 {
+  font-family: "Space Grotesk", var(--font-ui);
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.job-history-header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  max-width: 520px;
+}
+
+.job-history-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.job-history-filters {
+  display: flex;
+  gap: 12px;
+}
+
+.job-history-filters select {
+  background: rgba(18, 18, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.job-history-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.4fr);
+  gap: 20px;
+}
+
+.job-list-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(8, 8, 8, 0.95));
+}
+
+.job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.job-row {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: border 0.2s ease, background 0.2s ease;
+}
+
+.job-row.active,
+.job-row:hover {
+  border-color: rgba(0, 112, 243, 0.4);
+  background: rgba(0, 112, 243, 0.08);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 6px;
+}
+
+.job-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.job-project {
+  font-family: var(--font-code);
+  font-size: 13px;
+}
+
+.job-category,
+.job-time {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.job-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.job-meta a {
+  color: var(--accent-blue);
+}
+
+.job-list-empty {
+  padding: 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.job-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.job-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.job-detail-card {
+  border: 1px solid var(--border-color);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(12, 12, 12, 0.92));
+}
+
+.job-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.job-detail-header h3 {
+  margin-bottom: 4px;
+}
+
+.job-diff-block {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(8, 8, 8, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.job-diff-title {
+  font-family: var(--font-code);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.job-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.job-diff-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.job-diff-block pre {
+  font-family: var(--font-code);
+  font-size: 12px;
+  white-space: pre-wrap;
+  color: var(--text-primary);
+  max-height: 260px;
+  overflow: auto;
+}
+
+@media (max-width: 1000px) {
+  .job-history-grid {
+    grid-template-columns: 1fr;
+  }
+}
