@@ -87,14 +87,14 @@ graph TB
     WLogs -->|Fetch Logs| Vercel
     
     %% Channel 1: Streaming Logs
-    WLogs -->|publishLog() → PUBLISH + RPUSH| Channel1
+    WLogs -->|publishLog: PUBLISH + RPUSH| Channel1
     Channel1 -->|SUBSCRIBE + LRANGE| SessionMgr
     SessionMgr -->|SSE Stream| JobStatus
     JobStatus -->|Live Log Lines| Browser
 
     %% Channel 2: Progress & Results
-    WAI -->|updateProgress()| Channel2
-    WDiff -->|updateProgress() with diff| Channel2
+    WAI -->|updateProgress| Channel2
+    WDiff -->|updateProgress w/diff| Channel2
     Channel2 -->|QueueEvents or job.progress| SessionMgr
     SessionMgr -->|Structured State| JobStatus
     JobStatus -->|Step, Diff, Reasoning, PR URL| Browser
