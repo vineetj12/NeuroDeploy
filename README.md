@@ -70,47 +70,47 @@ graph TB
     end
 
     %% Data Flow - Request Path
-    Browser -->|HTTP GET/POST| VercelAPI
-    VercelWH -->|HTTP POST| VercelAPI
+    Browser -->|HTTP Request| VercelAPI
+    VercelWH -->|Webhook| VercelAPI
     VercelAPI -->|Authenticate| Auth
-    VercelAPI -->|Enqueue Job| RedisQueue
+    VercelAPI -->|Enqueue| RedisQueue
 
     %% Worker Acquisition & Lock
     RedisQueue -->|Dequeue| WLoad
-    WLoad -->|Acquire Lock| DistLock
-    DistLock -->|Success or Conflict| WClone
+    WLoad -->|Acquire| DistLock
+    DistLock -->|Success| WClone
 
     %% Worker Processing
     WLoad -->|Query| Projects
-    WClone -->|Acquire Lock| DistLock
-    WClone -->|Clone Repo| Github
-    WLogs -->|Fetch Logs| Vercel
+    WClone -->|Acquire| DistLock
+    WClone -->|Clone| Github
+    WLogs -->|Fetch| Vercel
     
     %% Channel 1: Streaming Logs
-    WLogs -->|publishLog: PUBLISH + RPUSH| Channel1
-    Channel1 -->|SUBSCRIBE + LRANGE| SessionMgr
-    SessionMgr -->|SSE Stream| JobStatus
-    JobStatus -->|Live Log Lines| Browser
+    WLogs -->|Log Stream| Channel1
+    Channel1 -->|Replay| SessionMgr
+    SessionMgr -->|SSE| JobStatus
+    JobStatus -->|Logs| Browser
 
     %% Channel 2: Progress & Results
-    WAI -->|updateProgress| Channel2
-    WDiff -->|updateProgress w/diff| Channel2
-    Channel2 -->|QueueEvents or job.progress| SessionMgr
-    SessionMgr -->|Structured State| JobStatus
-    JobStatus -->|Step, Diff, Reasoning, PR URL| Browser
+    WAI -->|State| Channel2
+    WDiff -->|State Diff| Channel2
+    Channel2 -->|Events| SessionMgr
+    SessionMgr -->|State| JobStatus
+    JobStatus -->|UI Data| Browser
 
     %% AI Analysis
-    WAI -->|Prompt + Error Context| Gemini
-    Gemini -->|Analysis & Fix Strategy| WDiff
+    WAI -->|Prompt| Gemini
+    Gemini -->|Fix| WDiff
 
     %% Validation
-    WValidate -->|Build & Test| Docker
+    WValidate -->|Test| Docker
     Docker -->|Logs| BuildLog
     BuildLog -->|Results| WPush
 
     %% Push to GitHub
-    WPush -->|Push Branch + PR| Github
-    WPush -->|updateProgress(prUrl)| Channel2
+    WPush -->|Push| Github
+    WPush -->|PR URL| Channel2
 
     %% Persistence
     Auth -->|Write/Read| Users
