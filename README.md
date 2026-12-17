@@ -1,186 +1,62 @@
 # NeuroDeploy
 
-NeuroDeploy is an automated deployment-fix platform that monitors your Vercel deployments, analyzes build logs with AI, generates code fixes, validates them in an isolated Docker environment, and automatically opens Pull Requests on GitHub.
+NeuroDeploy helps diagnose and repair failed Vercel deployments. It retrieves deployment logs, asks a configured AI model to propose a fix, validates the changes, and can open a pull request on GitHub.
 
-## 🚀 What Is Built
+## Features
 
-### Full-Stack Architecture
-- **Frontend (React + Vite + TS)**: A beautiful, modern interface built with the Obsidian Flux design system. Features real-time job status polling, live AI diffs, and project management.
-- **Backend (Express + Node + TS)**: A modular API service handling authentication, webhook ingestion, and job queuing.
-- **Background Worker**: A BullMQ worker that executes the entire fix pipeline asynchronously.
+- Connect Vercel projects and trigger a repair for a failed deployment.
+- Analyze errors with Gemini, Anthropic, OpenAI, or DeepSeek models.
+- Track repair progress, logs, proposed changes, and pull requests.
+- Review repair history and analytics, compare AI models, and replay eligible failed jobs.
+- Receive deployment events through a signed webhook.
 
-### Features
-- **JWT Authentication**: Secure user registration, login, and protected routes via middleware.
-- **Credential Vault**: Secure storage for Vercel tokens, GitHub PATs, and AI Provider API keys.
-- **Multiple AI Providers**: Seamless integration with Google Gemini, OpenAI, and Anthropic. Allows dynamic model switching from the dashboard.
-- **Real-Time Tracking**: Polling endpoints allow the frontend to display live logs, repair status timelines, and AI-generated code diffs as the worker runs.
-- **Automated Validation**: Spawns isolated Docker containers to test the AI-generated code patches before pushing to GitHub.
+## How it works
 
-## 🏗️ Architecture
+1. The React dashboard calls the Express API to list projects or start a repair.
+2. The API adds work to a BullMQ queue backed by Redis.
+3. A background worker fetches deployment details, analyzes the failure with the selected model, and validates its proposed changes.
+4. On success, the worker can push a fix branch and create a GitHub pull request. The dashboard displays job progress and results.
 
-```mermaid
-graph TB
-    subgraph CLIENT_LAYER["🖥️ CLIENT LAYER"]
-        Browser["📱 Browser Client<br/>React + Vite"]
-        VercelWH["🔔 Vercel Webhooks<br/>Deployment Events"]
-    end
+PostgreSQL stores user, integration, and job data. Redis provides the worker queue and job updates.
 
-    subgraph BACKEND["⚙️ BACKEND LAYER - Express.js"]
-        Auth["🔐 Auth Service<br/>JWT + User Management"]
-        UserAPI["👤 /api/user<br/>Credentials Vault"]
-        VercelAPI["📊 /api/vercel<br/>Projects & Trigger"]
-        JobStatus["📈 /api/jobs<br/>Progress & Logs"]
-        SessionMgr["🔒 Session Manager<br/>Aggregator"]
-    end
+## Requirements
 
-    subgraph QUEUE["📦 QUEUE LAYER - BullMQ + Redis"]
-        RedisQueue["🔴 Redis Queue<br/>fix-project-queue"]
-        DistLock["🔐 Distributed Lock<br/>neurodeploy:lock:repo<br/>Prevents concurrent workers"]
-        Channel1["📡 Channel 1: Logs<br/>Redis Pub/Sub + RPUSH<br/>job:id:log (pub/sub)<br/>job:id:logs (history)"]
-        Channel2["📊 Channel 2: Progress<br/>BullMQ Job Progress<br/>job.updateProgress()<br/>Structured state snapshot"]
-    end
+- Node.js 20 or later and npm
+- PostgreSQL
+- Redis
+- Git (used by the worker to access project repositories)
 
-    subgraph WORKER["⚡ WORKER PROCESS - fixProjectWorker.ts"]
-        WLoad["1️⃣ Load Credentials<br/>GitHub PAT, Vercel Token, AI Keys"]
-        WClone["2️⃣ Clone Repository<br/>+ Acquire Distributed Lock"]
-        WLogs["3️⃣ Fetch Build Logs<br/>from Vercel API"]
-        WAI["4️⃣ Analyze with AI<br/>Gemini/OpenAI/Anthropic<br/>Root cause analysis"]
-        WDiff["5️⃣ Generate Diff<br/>Create code patch"]
-        WValidate["6️⃣ Docker Validation<br/>Isolated container test"]
-        WPush["7️⃣ Push & Create PR<br/>GitHub automated fix"]
-    end
+The worker's build-validation commands may require project-specific tools and dependencies. Docker is not required by the current validation pipeline.
 
-    subgraph PERSISTENCE["💾 DATA LAYER - PostgreSQL"]
-        Users["👥 Users Table<br/>auth_credentials"]
-        Projects["📂 Projects Table<br/>vercel_project_info"]
-        Jobs["📋 Jobs Table<br/>job_history, status"]
-        Sessions["💬 Sessions Table<br/>chat_history, interview_data"]
-    end
+## Run locally
 
-    subgraph EXTERNAL["🌐 EXTERNAL APIS"]
-        Gemini["🤖 Google Gemini 2.5<br/>AI Fix Generation"]
-        Github["🐙 GitHub API<br/>Clone, Push, PR Create"]
-        Vercel["▲ Vercel API<br/>Deployment Logs"]
-        Stripe["💳 Stripe<br/>Optional: Billing"]
-    end
+### 1. Configure the backend
 
-    subgraph VALIDATION["🧪 VALIDATION LAYER"]
-        Docker["🐳 Docker Engine<br/>Build & Test Isolation"]
-        BuildLog["📝 Build Output<br/>Test Result Capture"]
-    end
+Create `backend/.env`:
 
-    %% Data Flow - Request Path
-    Browser -->|HTTP Request| VercelAPI
-    VercelWH -->|Webhook| VercelAPI
-    VercelAPI -->|Authenticate| Auth
-    VercelAPI -->|Enqueue| RedisQueue
+```dotenv
+DATABASE_URL=postgresql://postgres:password@localhost:5432/neurodeploy
+REDIS_URL=redis://127.0.0.1:6379
+JWT_SECRET=replace-this-with-a-long-random-secret
 
-    %% Worker Acquisition & Lock
-    RedisQueue -->|Dequeue| WLoad
-    WLoad -->|Acquire| DistLock
-    DistLock -->|Success| WClone
+# Optional: fallback AI model for repair jobs
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
 
-    %% Worker Processing
-    WLoad -->|Query| Projects
-    WClone -->|Acquire| DistLock
-    WClone -->|Clone| Github
-    WLogs -->|Fetch| Vercel
-    
-    %% Channel 1: Streaming Logs
-    WLogs -->|Log Stream| Channel1
-    Channel1 -->|Replay| SessionMgr
-    SessionMgr -->|SSE| JobStatus
-    JobStatus -->|Logs| Browser
+# Optional: enables the AI fix-chat endpoint
+ANTHROPIC_API_KEY=
+FIX_CHAT_MODEL=claude-sonnet-4-20250514
 
-    %% Channel 2: Progress & Results
-    WAI -->|State| Channel2
-    WDiff -->|State Diff| Channel2
-    Channel2 -->|Events| SessionMgr
-    SessionMgr -->|State| JobStatus
-    JobStatus -->|UI Data| Browser
-
-    %% AI Analysis
-    WAI -->|Prompt| Gemini
-    Gemini -->|Fix| WDiff
-
-    %% Validation
-    WValidate -->|Test| Docker
-    Docker -->|Logs| BuildLog
-    BuildLog -->|Results| WPush
-
-    %% Push to GitHub
-    WPush -->|Push| Github
-    WPush -->|PR URL| Channel2
-
-    %% Persistence
-    Auth -->|Write/Read| Users
-    VercelAPI -->|Query| Projects
-    WLoad -->|Write Progress| Jobs
-    SessionMgr -->|Write History| Sessions
-
-    %% Lock Release
-    WPush -->|Release Lock| DistLock
-
-    %% Styling
-    classDef client fill:#6366f1,stroke:#4f46e5,color:#fff
-    classDef backend fill:#0ea5e9,stroke:#0284c7,color:#fff
-    classDef queue fill:#f59e0b,stroke:#d97706,color:#fff
-    classDef worker fill:#10b981,stroke:#059669,color:#fff
-    classDef db fill:#8b5cf6,stroke:#7c3aed,color:#fff
-    classDef external fill:#ef4444,stroke:#dc2626,color:#fff
-    classDef validation fill:#ec4899,stroke:#db2777,color:#fff
-
-    class Browser,VercelWH client
-    class Auth,UserAPI,VercelAPI,JobStatus,SessionMgr backend
-    class RedisQueue,DistLock,Channel1,Channel2 queue
-    class WLoad,WClone,WLogs,WAI,WDiff,WValidate,WPush worker
-    class Users,Projects,Jobs,Sessions db
-    class Gemini,Github,Vercel,Stripe external
-    class Docker,BuildLog validation
+# Optional: webhook verification secrets and deployed frontend origins
+VERCEL_WEBHOOK_SECRET=
+GITHUB_WEBHOOK_SECRET=
+FRONTEND_ORIGIN=
 ```
 
-### Data Channels Explained
+Keep the same `JWT_SECRET` between restarts and deployments: it signs login tokens and is also used to encrypt saved integration and model credentials. Never commit `.env` files or real credentials.
 
-**Channel 1: Real-Time Logs (Streaming)**
-- **Mechanism**: Redis Pub/Sub + Redis List persistence
-- **Purpose**: Stream live build/execution logs to frontend
-- **Flow**: Worker publishes via `PUBLISH job:<id>:log` + `RPUSH job:<id>:logs` → Backend subscribes & replays → SSE to browser
-- **Granularity**: Every log line (dozens per job)
+Install dependencies, generate the Prisma client, and apply the database schema:
 
-**Channel 2: Job Progress & Results (State Snapshot)**
-- **Mechanism**: BullMQ's built-in job progress tracking
-- **Purpose**: Track job stage (cloning → analyzing → validating → PR created) + rich payloads (diff, AI reasoning, PR URL)
-- **Flow**: Worker calls `job.updateProgress({step, diff, aiReasoning, prUrl})` → BullMQ stores & emits → Backend relays via QueueEvents or polling → Frontend UI stepper/diff viewer
-- **Granularity**: Major stage transitions only (handful per job)
-
-**Channel 3: Distributed Lock (Consensus)**
-- **Mechanism**: Redis atomic SET with NX flag + Lua scripts for compare-and-set
-- **Purpose**: Ensure only one worker processes a repo simultaneously (prevents clone/build race conditions)
-- **Flow**: Worker acquires `neurodeploy:lock:repo:<owner>/<repo>` with TTL 5m → heartbeat renews every 30s → release with UUID verification
-- **Key Detail**: UUID ensures a crashed/slow worker doesn't accidentally delete another worker's lock
-
-## 📂 Repository Structure
-
-```text
-NeuroDeploy/
-  backend/           (Express API, Prisma DB, BullMQ Worker)
-    prisma/          (Postgres Schema)
-    src/
-    package.json
-  frontend/          (React Vite App)
-    src/
-      components/    (UI Library)
-      pages/         (Dashboard, Settings, FixDetails, Auth)
-      api/           (JWT Client)
-    package.json
-```
-
-## ⚡ Quick Start
-
-### 1. Database & Services
-Ensure you have **PostgreSQL** and **Redis** running locally.
-
-### 2. Backend Setup
 ```bash
 cd backend
 npm install
@@ -188,32 +64,67 @@ npx prisma generate
 npx prisma db push
 ```
 
-Start the API Server:
+Run the API and worker in separate terminals:
+
 ```bash
+# Terminal 1 — from backend/
 npm run dev
 ```
 
-Start the Worker Process:
 ```bash
+# Terminal 2 — from backend/
 npm run dev:worker
 ```
 
-### 3. Frontend Setup
+The API listens on port `4000` by default. Its health endpoint is `http://localhost:4000/health`.
+
+### 2. Run the frontend
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Navigate to `http://localhost:5173`. Register an account, go to **Settings**, and add your API keys to get started!
 
-## 🔐 Environment Variables
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). In the dashboard, register an account, then open **Settings** to add your Vercel and GitHub credentials and configure an AI model and its API key. The frontend proxies `/api` requests to `http://localhost:4000` during development.
 
-### Backend (`backend/.env`)
-- `PORT` (default 4000)
-- `REDIS_URL` (default redis://127.0.0.1:6379)
-- `DATABASE_URL` (PostgreSQL connection string)
-- `JWT_SECRET` (For authentication signatures)
+### Environment variables
 
-## 📌 Notes
-- The worker uses Docker internally. The Docker daemon must be running on the host machine to validate builds.
-- Vercel Webhook integration requires exposing your local server to the internet (e.g., via ngrok) or deploying to production.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma. |
+| `REDIS_URL` | Yes | Redis connection for the API and worker; defaults to `redis://127.0.0.1:6379`. |
+| `JWT_SECRET` | Yes | Secret for authentication tokens and encryption of saved credentials. Set a strong value and keep it stable. |
+| `PORT` | No | API port; defaults to `4000`. |
+| `GEMINI_API_KEY` | No | Fallback Gemini key for repair jobs when no user model key is available. |
+| `GEMINI_MODEL` | No | Fallback Gemini model; defaults to `gemini-2.5-flash`. |
+| `ANTHROPIC_API_KEY` | No | Anthropic key used by the fix-chat endpoint. |
+| `FIX_CHAT_MODEL` | No | Fix-chat model; defaults to `claude-sonnet-4-20250514`. |
+| `VERCEL_WEBHOOK_SECRET` | No | Secret used to verify Vercel webhook signatures. |
+| `GITHUB_WEBHOOK_SECRET` | No | Secret used to verify GitHub webhook signatures. |
+| `FRONTEND_ORIGIN` | No | Comma-separated allowed browser origins for a deployed frontend. |
+| `VITE_API_BASE` | No | Frontend API base URL; defaults to `/api`. |
+
+Integration credentials and per-user AI model keys can be managed in **Settings** instead of using the server-side fallback keys. Configure webhook secrets either in the environment or in Settings before enabling webhooks.
+
+## Docker Compose
+
+The provided `docker-compose.yml` runs the API, worker, and frontend containers, but does not include PostgreSQL or Redis. Provide those services and configure the backend's database, Redis, and authentication environment variables before using Compose; the checked-in Compose file is a starting point, not a complete standalone stack.
+
+## Repository layout
+
+```text
+backend/     Express API, Prisma schema, BullMQ queue and worker
+frontend/    React + TypeScript dashboard built with Vite
+docker-compose.yml
+```
+
+## Development commands
+
+| Directory | Command | Description |
+| --- | --- | --- |
+| `backend/` | `npm run dev` | Start the API with watch mode. |
+| `backend/` | `npm run dev:worker` | Start the background worker with watch mode. |
+| `frontend/` | `npm run dev` | Start the Vite development server. |
+| `frontend/` | `npm run build` | Type-check and build the frontend. |
+| `frontend/` | `npm run lint` | Run ESLint on the frontend. |
